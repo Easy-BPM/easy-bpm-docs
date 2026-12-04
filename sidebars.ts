@@ -93,6 +93,16 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Developer Platform',
+      items: [
+        'developer-platform/overview',
+        'developer-platform/http-actions',
+        'developer-platform/jvm-extensions',
+        'developer-platform/client-sdk',
+      ],
+    },
+    {
+      type: 'category',
       label: 'Deployment',
       items: [
         'deployment/production-readiness',
@@ -116,6 +126,7 @@ const sidebars: SidebarsConfig = {
     'api/swagger',
     'api/authentication',
     'api/api-clients',
+    'api/extensions',
     'api/sla',
     'api/workspace-secrets',
     'api/agent-processes',

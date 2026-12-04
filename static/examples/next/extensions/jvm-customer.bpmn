@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:easy="https://easybpm.local/bpmn/extensions" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="https://easybpm.local/examples">
+  <bpmn:process id="extension-customer-example" name="Trusted customer Action" isExecutable="true">
+    <bpmn:startEvent id="start"/>
+    <bpmn:serviceTask id="transform" name="Transform customer">
+      <bpmn:extensionElements>
+        <easy:node><![CDATA[{
+          "id":"transform","type":"ServiceTask","name":"Transform customer",
+          "config":{"extensionInvocation":{
+            "extensionId":"org.example.customer","extensionVersion":"1.0.0","actionId":"transform",
+            "configuration":{"prefix":"Customer: "},
+            "inputs":[
+              {"targetName":"customer","source":"static","value":{"name":"Ana","items":[0,false,null]}},
+              {"targetName":"amount","source":"static","value":17.50},
+              {"targetName":"enabled","source":"static","value":false}
+            ],
+            "outputs":[
+              {"sourceName":"customer","targetVariable":"transformedCustomer"},
+              {"sourceName":"amount","targetVariable":"amount"},
+              {"sourceName":"enabled","targetVariable":"enabled"},
+              {"sourceName":"invocation-id","targetVariable":"externalIdempotencyKey"}
+            ],"timeoutSeconds":30
+          }}
+        }]]></easy:node>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end"/>
+    <bpmn:sequenceFlow id="first" sourceRef="start" targetRef="transform"/>
+    <bpmn:sequenceFlow id="last" sourceRef="transform" targetRef="end"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="customerDiagram">
+    <bpmndi:BPMNPlane id="customerPlane" bpmnElement="extension-customer-example">
+      <bpmndi:BPMNShape id="customerStart" bpmnElement="start"><dc:Bounds x="100" y="140" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="customerTransform" bpmnElement="transform"><dc:Bounds x="250" y="115" width="150" height="86" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="customerEnd" bpmnElement="end"><dc:Bounds x="520" y="140" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="customerFirst" bpmnElement="first"><di:waypoint x="136" y="158" /><di:waypoint x="250" y="158" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="customerLast" bpmnElement="last"><di:waypoint x="400" y="158" /><di:waypoint x="520" y="158" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

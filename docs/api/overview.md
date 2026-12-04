@@ -36,6 +36,8 @@ OIDC-enabled environments can inspect the active sign-in provider with `GET /aut
 
 ## API groups
 
+The [Extensions Catalog API](./extensions.md) adds authenticated exact-version Action discovery. Its source-verified reference includes descriptor fields, permissions, and request/response examples; these new operations are not yet included in the downloadable OpenAPI snapshot above.
+
 | Group | Operations | Page |
 | --- | ---: | --- |
 | API Clients | 8 | [API Clients API](./api-clients) |
