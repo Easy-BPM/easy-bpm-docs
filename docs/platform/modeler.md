@@ -285,6 +285,8 @@ Publish the decision before running the process. See [Business Rules Tables](./d
 
 ### API Task
 
+For guided configuration of the catalog's exact HTTP Action, see [HTTP Actions in the Modeler](../developer-platform/http-actions.md). Custom JVM Actions use the separate [trusted runtime configuration](../developer-platform/jvm-extensions.md); their imported configuration is preserved read-only.
+
 ![API Task component](/img/screenshots/modeler/component-api-task.png)
 
 Use an API task to call an external HTTP endpoint through the worker. API task failure can be caught by an Error Boundary. If no boundary handles the failure, the instance is marked `FAILED` and BPM Admin shows the recorded error. Worker requests that do not complete within 2 minutes follow the same failure path.
