@@ -6,6 +6,10 @@ title: Release Notes
 
 This page tracks customer-facing Easy BPM releases reflected in this docs site.
 
+## v0.1.6-beta.2
+
+The [beta release](https://github.com/Easy-BPM/easyBPM/releases/tag/v0.1.6-beta.2) adds [Inclusive Gateway](../platform/modeler.md#inclusive-gateway) for conditional branches and joins, and [Event-based Gateway](../platform/modeler.md#event-based-gateway) for competing messages and timers. Review [gateway execution](../getting-started/configuration.md#gateway-execution) before starting new instances.
+
 ## August 13, 2026: v0.1.0-beta.2
 
 This release line adds and documents:
@@ -46,4 +50,4 @@ Docs updated for this release:
 
 ## Versioning note
 
-The docs site currently contains the frozen `v0.1.0-beta.1` snapshot plus the current docs set, which now tracks the newer release changes above.
+Use the version selector for release snapshots and **Next** for documentation in development.

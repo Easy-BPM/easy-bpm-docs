@@ -8,9 +8,12 @@ Use the `EASY_BPM_<APP>_<VARIABLE>` naming standard for customer-facing configur
 
 ## Backend API
 
+The [gateway execution setting](../getting-started/configuration.md#gateway-execution) uses the exact prefix `EASYBPM_` and affects all new process starts.
+
 | Variable | Default |
 | --- | --- |
 | `EASY_BPM_SERVER_PORT` | `8080` |
+| `EASYBPM_OCCURRENCES_ADMISSION_ENABLED` | `false` |
 | `EASY_BPM_SERVER_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/easybpm` |
 | `EASY_BPM_SERVER_DATASOURCE_USERNAME` | `meu_usuario` |
 | `EASY_BPM_SERVER_DATASOURCE_PASSWORD` | `minha_senha` |
