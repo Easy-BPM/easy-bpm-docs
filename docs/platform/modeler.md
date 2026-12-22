@@ -115,7 +115,7 @@ Example task output:
 
 ## Connections and conditions
 
-Click a sequence flow to edit its condition. Conditions are most often used after an exclusive gateway.
+Click a sequence flow to edit its condition. Use conditions on exclusive or inclusive routes. Leave event-based routes and the inclusive default flow unconditional.
 
 Example approved branch:
 
@@ -664,6 +664,63 @@ Use a parallel gateway to fork into multiple branches or join multiple branches.
 
 Do not use branch conditions on parallel gateway outgoing flows unless you have a very specific runtime reason. The modeler warns when parallel outgoing flows have conditions.
 
+### Inclusive Gateway
+
+Use **Inclusive Gateway** when more than one condition can be true. Before running either new gateway in v0.1.6-beta.2, [enable gateway execution on the backend](../getting-started/configuration.md#gateway-execution).
+
+```mermaid
+flowchart LR
+  A([Order received]) --> B{Which reviews?}
+  B -->|Amount over 1000| F[Finance review]
+  B -->|International| C[Customs review]
+  B -->|Default| E([No review needed])
+  F --> J{Inclusive join}
+  C --> J
+  J --> D([Reviews complete])
+```
+
+1. In **Global Process Data**, define `amount` as a number and `international` as a boolean. Drag **Inclusive Gateway** onto the canvas and connect the start event.
+2. Add two User Tasks and a separate end event for orders that need no review. Connect all three to the gateway.
+3. Select the finance sequence flow and enter `${amount} > 1000`. On the customs flow, enter `${international} == true`.
+4. Select the gateway. Under **Inclusive Gateway Routing**, choose the flow to **No review needed** as the default. Leave its condition empty. BPMN stores the outgoing sequence-flow ID in the gateway's `default` attribute.
+5. Connect both tasks to a second **Inclusive Gateway** with one outgoing flow to **Reviews complete**. Validate and deploy.
+
+| Amount | International | Expected result |
+| --- | --- | --- |
+| 1000 | false | Only the default route runs. |
+| 1001 | false | Finance alone can finish the review. |
+| 1000 | true | Customs alone can finish the review. |
+| 1001 | true | Both tasks open. Complete one and verify the join waits for the other. |
+
+The join needs at least one arrival. It waits while another active or waiting branch can still reach an empty incoming flow. A skipped branch does not hold up a simple split and join like this one.
+
+Every unconditional non-default route always runs. With **No default flow**, a split where nothing matches fails with `NO_ROUTE`. A condition evaluation error fails the split with `CONDITION_FAILED` before any selected branch starts.
+
+### Event-based Gateway
+
+Use **Event-based Gateway** when a process must wait for one of several events. This release supports exclusive gateways inside a running instance. [Enable gateway execution](../getting-started/configuration.md#gateway-execution) before testing.
+
+```mermaid
+flowchart LR
+  A([Order placed]) --> B{First event}
+  B --> M((Payment received))
+  B --> T((60 seconds))
+  M --> P[Confirm payment]
+  T --> R[Send reminder]
+  P --> E([End])
+  R --> E
+```
+
+1. Give the instance a unique `orderId`. Connect exactly one incoming flow to **Event-based Gateway**.
+2. Connect the gateway directly to a [Message Intermediate Catch](#message-intermediate-catch). Set **Message Name** to `PaymentReceived` and **Correlation Keys (CSV)** to `orderId`. The race uses the first correlation key. Configure any payload fields to copy when payment wins.
+3. Add a separate intermediate timer event as the second target. Set **Timeout (seconds)** to `60`. Use a positive whole number of seconds. Calendar dates and repeating timers are unsupported here.
+4. Give each catch event just one incoming flow from this gateway and one outgoing flow to its own action. Keep gateway exits free of conditions and defaults. Each exit must lead to a distinct message or timer catch. Place tasks after the catches.
+5. Validate and deploy. In **XML**, check for `eventBasedGateway` with `eventGatewayType="Exclusive"` and `instantiate="false"`.
+
+**Test both outcomes** with separate order IDs. Once the first instance is waiting, [publish a matching message](../guides/message-events.md) before the timeout. Verify that only **Confirm payment** runs, even after 60 seconds. For the second instance, let the timer win. Verify that only **Send reminder** runs and a late payment cannot reopen that wait.
+
+If events arrive together, the first eligible claim accepted by the backend wins. The engine cancels the other waits and applies payload mappings only for a winning message. Returning to the gateway in a loop starts a fresh set of waits.
+
 ## Message event components
 
 Message events connect process execution to internal or external publishers. See [Message Events](../guides/message-events.md) for correlation, idempotency, and API examples.
@@ -956,6 +1013,8 @@ Before exporting or deploying, resolve these common issues:
 | Timer has no timeout | Set `Timeout (seconds)` to a positive number. |
 | Exclusive gateway has multiple routes with no conditions | Add flow conditions such as `${approved} == true`. |
 | Parallel gateway shape is invalid | Use fork shape or join shape. |
+| Inclusive default route is invalid | Select an outgoing flow and clear its condition. Recheck the selection after reconnecting a branch. |
+| Event-based gateway fails validation | Check for at least two distinct catch targets, a message name and correlation key, and positive timer durations. |
 | Boundary is not attached | Drag the boundary event onto a task. |
 | Human task form key is invalid | Use a key that starts with a letter and contains letters, numbers, hyphens, or underscores. |
 
@@ -972,7 +1031,7 @@ Before exporting or deploying, resolve these common issues:
 | Call Activity | Starts a child process and maps variables between parent and child. |
 | Message Catch/Boundary | Waits for a correlated message. Timeout can route to boundary behavior or fail when unhandled. |
 | Timer Event/Boundary | Uses scheduled timeout processing. |
-| Gateway | Chooses outgoing paths based on conditions or parallel fork/join semantics. |
+| Gateway | Selects one or more routes, synchronizes branches, or waits for the first eligible event. |
 
 ## Environment
 

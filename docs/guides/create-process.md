@@ -64,6 +64,8 @@ curl -X POST http://localhost:8080/processes/expense-approval/start \
 | `AiTask` | AI provider execution using stored credentials or environment references. |
 | `ExclusiveGateway` | Choose one path based on conditions. |
 | `ParallelGateway` | Fork or synchronize parallel paths. |
+| [`InclusiveGateway`](../platform/modeler.md#inclusive-gateway) | Follow every matching route or synchronize eligible arrivals. |
+| [`EventBasedGateway`](../platform/modeler.md#event-based-gateway) | Continue through the first message or timer that wins. |
 | `TimerEvent` | Wait for a configured duration. |
 | `MessageEvent` | Message start or message-style wait using properties. |
 | `MessageIntermediateCatchEvent` | Wait for an external message correlation. |

@@ -45,6 +45,14 @@ The development compose file also exposes these fixed local defaults:
 | `EASY_BPM_SERVER_RABBITMQ_USERNAME` | `easybpm` | RabbitMQ username used by the backend. |
 | `EASY_BPM_SERVER_RABBITMQ_PASSWORD` | `easybpm` | RabbitMQ password used by the backend. |
 
+## Gateway execution
+
+In v0.1.6-beta.2, set `EASYBPM_OCCURRENCES_ADMISSION_ENABLED=true` in the **backend** environment to run [Inclusive and Event-based Gateways](../platform/modeler.md#gateway-components). The corresponding property is `easybpm.occurrences.admission-enabled` and its default is `false`. The environment variable starts with `EASYBPM` without an underscore between EASY and BPM.
+
+1. Apply the release database migrations and test in staging. The switch selects execution model 2 for **all new starts** on that backend, including existing definitions.
+2. Configure all backend replicas consistently and restart them. Check representative workflows as well as the new gateways. A graph with unsupported nodes can fail the start check.
+3. Start a fresh instance for each test. Running instances keep their original execution model, even if you change the setting again.
+
 ## Worker
 
 | Variable | Default | Description |

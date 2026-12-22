@@ -4,7 +4,7 @@ title: Conditions
 
 # Conditions
 
-Conditions let a process choose a path using its current variables. They are normally attached to outgoing sequence flows after an exclusive gateway.
+Conditions use current process variables to decide which sequence flows qualify. An exclusive gateway chooses one route. An inclusive gateway takes every matching route. Leave the outgoing flows of an event-based gateway free of conditions.
 
 ```text
 Approved path: ${approved} == true
@@ -24,6 +24,6 @@ ${approved} == true && ${amount} <= 5000
 
 Use quotes for text, but not for numbers or booleans. Variable names are case-sensitive.
 
-Keep conditions short, make outgoing paths mutually exclusive, initialize variables before evaluating them, and test boundary and missing values. Move complex rules into a Code Task or service step and route on the resulting business value.
+Make exclusive conditions mutually exclusive. For an inclusive split, test overlapping conditions and the case where none match. An unconditional non-default flow always qualifies, so it prevents the default from running. Initialize variables before evaluating them and test boundary values.
 
 Conditions select a path; they should not perform the business operation. See [Variables](./variables.md) and [Connections and conditions](../platform/modeler.md#connections-and-conditions).
